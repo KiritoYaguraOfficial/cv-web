@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV - Renaldi Indra Saputra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* === Kustomisasi Tema Monochrome === */
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #fdfdfd;
+            --border-color: #ffffff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* === Efek Ripple Background === */
+        .ripple {
+            position: fixed;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: ripple-anim 1s linear forwards;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes ripple-anim {
+            0% { width: 0; height: 0; opacity: 1; transform: translate(-50%, -50%); }
+            100% { width: 500px; height: 500px; opacity: 0; transform: translate(-50%, -50%); }
+        }
+
+        /* === Kontainer Utama (Di atas efek background) === */
+        .main-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* === Header & Navigasi Animasi === */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            background: rgba(10, 10, 10, 0.95);
+            padding: 50px 0 20px 0;
+            border-bottom: 1px solid transparent;
+            z-index: 1000;
+        }
+
+        header.scrolled {
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s;
+        }
+
+        .deco-arrow {
+            opacity: 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-color);
+            transition: all 0.5s;
+            margin: 0 15px;
+            transform: scale(0);
+        }
+
+        header.scrolled .deco-arrow {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .profile-photo {
+            width: 180px;
+            height: 180px;
+            border: 5px solid var(--border-color);
+            background-color: #333; /* Warna cadangan jika foto belum diimport */
+            /* INTRUKSI: Ubah url di bawah ini dengan nama file foto kamu, misal url('foto-renaldi.jpg') */
+            background-image: url('WhatsApp Image 2026-06-13 at 13.01.54.jpeg'); 
+            background-size: cover;
+            background-position: center;
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        header.scrolled .profile-photo {
+            width: 50px;
+            height: 50px;
+            border-width: 0px;
+            border-radius: 5px; /* Terminimize ke tengah atas tanpa border kotak tebal */
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--text-color) !important;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+        .navbar-nav .nav-link:hover { color: #888 !important; }
+        .dropdown-menu { background-color: #1a1a1a; border: 1px solid #333; }
+        .dropdown-item { color: #fff; }
+        .dropdown-item:hover { background-color: #333; color: #fff; }
+
+        /* Padding kompensasi untuk fixed header */
+        .content-padding { padding-top: 250px; }
+
+        /* === Pemisah Seksi === */
+        hr.section-divider {
+            border: 0;
+            border-top: 1px solid #555;
+            margin: 50px auto;
+            width: 80%;
+        }
+
+        /* === Animasi Fade In & Out saat Scroll === */
+        .fade-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* === Game EXP Bar untuk Skills === */
+        .skill-container { margin-bottom: 20px; }
+        .skill-name { margin-bottom: 5px; font-weight: bold; letter-spacing: 1px;}
+        .exp-bar-bg {
+            background-color: #222;
+            border: 2px solid var(--border-color);
+            height: 25px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .exp-bar-fill {
+            background-color: var(--text-color);
+            height: 100%;
+            width: 0; /* Akan dianimasikan oleh JS */
+            transition: width 1.5s cubic-bezier(0.1, 0.8, 0.3, 1);
+            position: relative;
+        }
+        /* Animasi kilauan pada EXP bar layaknya game */
+        .exp-bar-fill::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(90deg, transparent, rgba(0,0,0,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* === Timeline Riwayat Pendidikan === */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background-color: var(--border-color);
+            top: 0; bottom: 0; left: 50%;
+            transform: translateX(-50%);
+        }
+        .timeline-item {
+            padding: 20px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+        .timeline-item:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-item:nth-child(even) { left: 50%; text-align: left; }
+        .timeline-circle {
+            width: 80px;
+            height: 80px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            background-color: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 2;
+            transition: 0.3s;
+            overflow: hidden;
+        }
+        .timeline-item:nth-child(odd) .timeline-circle { right: -40px; }
+        .timeline-item:nth-child(even) .timeline-circle { left: -40px; }
+        .timeline-circle:hover { transform: scale(1.1); box-shadow: 0 0 15px #fff; }
+        
+        .timeline-logo {
+            width: 80%;
+            height: auto;
+            /* Baris filter sudah dihapus agar warna asli logo muncul kembali */
+        }
+
+        /* Modal Kustom Tema Hitam */
+        .modal-content { background-color: #111; color: #fff; border: 1px solid #fff; }
+        .btn-close { filter: invert(1); }
+
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="header-top">
+            <span class="deco-arrow">&lt;</span>
+            <div class="profile-photo" id="profile-pic"></div>
+            <span class="deco-arrow">&gt;</span>
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-dark mt-2">
+            <div class="container justify-content-center">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="#data-diri">Data Diri</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#summary">Professional Summary</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">Skill</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#hard-skills">Hard Skills</a></li>
+                                <li><a class="dropdown-item" href="#soft-skills">Soft Skills</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="#portfolio">Pengalaman & Portofolio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#pendidikan">Riwayat Pendidikan</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-content content-padding container">
+        
+        <section id="data-diri" class="fade-section text-center">
+            <h1 class="mb-4">Renaldi Indra Saputra</h1>
+            <p class="lead mb-1"><strong>Domisili:</strong> Jakarta</p>
+            <p class="lead mb-1"><strong>Email:</strong> nautylust1@gmail.com</p>
+            <p class="lead mb-1"><strong>WhatsApp:</strong> 081285914842</p>
+        </section>
+
+        <hr class="section-divider">
+
+        <section id="summary" class="fade-section text-center">
+            <h2 class="mb-4">Professional Summary</h2>
+            <p style="max-width: 800px; margin: 0 auto; line-height: 1.8; text-align: justify;">
+                Seorang profesional IT yang berdedikasi tinggi dan inovatif, memiliki semangat kreativitas yang kuat dalam merancang dan mengembangkan solusi teknologi yang efisien. Mampu memberikan nilai tambah (benefit) yang signifikan pada setiap proyek melalui analisis sistem yang mendalam dan pemanfaatan teknologi terkini. Memiliki ketahanan mental yang baik sehingga terbiasa bekerja dengan performa maksimal di bawah tekanan, serta selalu berorientasi pada pemecahan masalah secara terstruktur dan penyelesaian target tepat waktu.
+            </p>
+        </section>
+
+        <hr class="section-divider">
+
+        <section id="hard-skills" class="fade-section">
+            <h2 class="mb-4 text-center">Hard Skills</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="skill-container">
+                        <div class="skill-name">Kreativitas <span class="float-end">90%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="90%"></div></div>
+                    </div>
+                    <div class="skill-container">
+                        <div class="skill-name">Penguasaan Bahasa Pemrograman <span class="float-end">85%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="85%"></div></div>
+                    </div>
+                    <div class="skill-container">
+                        <div class="skill-name">Penguasaan Design & Editing Tools <span class="float-end">90%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="90%"></div></div>
+                    </div>
+                    <div class="skill-container">
+                        <div class="skill-name">Penguasaan Framework <span class="float-end">80%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="80%"></div></div>
+                    </div>
+                    <div class="skill-container">
+                        <div class="skill-name">Penguasaan Database <span class="float-end">80%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="80%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <br><br>
+
+        <section id="soft-skills" class="fade-section">
+            <h2 class="mb-4 text-center">Soft Skills</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="skill-container">
+                        <div class="skill-name">Manajemen Waktu <span class="float-end">93%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="93%"></div></div>
+                    </div>
+                    <div class="skill-container">
+                        <div class="skill-name">Pemecahan Masalah <span class="float-end">88%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="88%"></div></div>
+                    </div>
+                    <div class="skill-container">
+                        <div class="skill-name">Kerja Sama Tim <span class="float-end">80%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="80%"></div></div>
+                    </div>
+                    <div class="skill-container">
+                        <div class="skill-name">Public Speaking <span class="float-end">77%</span></div>
+                        <div class="exp-bar-bg"><div class="exp-bar-fill" data-width="77%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="section-divider">
+
+        <section id="portfolio" class="fade-section">
+            <h2 class="mb-4 text-center">Pengalaman Kerja & Portofolio</h2>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+
+                    <div class="card bg-transparent border-light mb-4">
+                        <div class="card-body">
+                            <h4 class="card-title" style="color: #ccc !important;">Toge Production</h4>
+                            <h6 class="card-subtitle mb-3 text-muted" style="color: #ccc !important;">Game Tester (Quality Assurance) | Periode : April 2020 - Aug 2020</h6>
+                            <p class="card-text" style="color: #ccc !important;">
+                                Sebagai Game Tester untuk judul necronator di perusahaan game developer seperti Toge Productions, fokus utamanya adalah menguji aspek fungsionalitas, pengalaman bermain (gameplay), dan keseimbangan (balancing) game sebelum dirilis ke publik. 
+                                Tips dari saya adalah Pahami Genre Game yang ingin kamu uji, lalu gunakan Logic sebagai Player dan Developer untuk memposisikan diri disaat yang bersamaan.
+                            </p>
+                            <p class="card-text"><small style="color: #ccc !important;"><strong>Teknologi & Tools:</strong> Emulator untuk setiap platform yang akan dirilis, Mc.Word & Mc.Excel</small></p>
+
+                            <button class="btn btn-outline-light btn-sm mt-2 mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#previewDoc1">
+                                Live Preview Dokumen Lamaran
+                            </button>
+
+                            <div class="collapse" id="previewDoc1">
+                                <div class="ratio ratio-16x9 mb-3" style="border: 1px solid #fff; background-color: #fff;">
+                                    <iframe src="TG-Necronator-NC331-QAI.pdf" type="application/pdf" allow="autoplay"></iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card bg-transparent border-light mb-4">
+                        <div class="card-body">
+                            <h4 class="card-title" style="color: #ccc !important;">PT SINERGI DIGITAL SOLUSINDO </h4>
+                            <h6 class="card-subtitle mb-3 text-muted" style="color: #ccc !important;">Rookie Automation Engineer | Periode : Febr 2024 - Sept 2024</h6>
+                            <p class="card-text" style="color: #ccc !important;">
+                                Sebagai Rookie Automation Engineer di PT Sinergi Digital Solusindo, tugas saya menulis kode program untuk memerintahkan komputer melakukan testing secara otomatis seperti halnya Mentransformasikan Test Case Manual ke Script & Menganalisis Test Execution Report. Tidak perlu menguasai penuh Logika Python karena sudah ada instruksi dari atasan dan mengerjakannya sesuai arahan.
+                            </p>
+                            <p class="card-text"><small style="color: #ccc !important;"><strong>Teknologi & Tools:</strong> Python, XPath, & Mc. Word</small></p>
+
+                            <button class="btn btn-outline-light btn-sm mt-2 mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#previewDoc2">
+                                Live Preview Dokumen Lamaran
+                            </button>
+
+                            <div class="collapse" id="previewDoc2">
+                                <div class="ratio ratio-16x9 mb-3" style="border: 1px solid #fff; background-color: #fff;">
+                                    <iframe src="SDS-RAE-2024.pdf" type="application/pdf" allow="autoplay"></iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+        <hr class="section-divider">
+
+        <section id="pendidikan" class="fade-section mb-5">
+            <h2 class="mb-5 text-center">Riwayat Pendidikan</h2>
+            <div class="timeline">
+                
+                <div class="timeline-item">
+                    <div class="timeline-circle" data-bs-toggle="modal" data-bs-target="#modalUBL">
+                        <img src="URL_LOGO_UBL.png" alt="UBL" class="timeline-logo">
+                    </div>
+                    <div class="content mt-3">
+                        <h4>Universitas Budi Luhur</h4>
+                        <p class="text-muted" style="color: #bbb !important;">S1 Teknik Informatika (On-Going)</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-circle" data-bs-toggle="modal" data-bs-target="#modalSMAN32">
+                        <img src="URL_LOGO_SMAN32.png" alt="SMAN 32" class="timeline-logo">
+                    </div>
+                    <div class="content mt-3">
+                        <h4>SMAN 32 Jakarta</h4>
+                        <p class="text-muted" style="color: #bbb !important;">IPS & Informatika</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div> <div class="modal fade" id="modalUBL" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Universitas Budi Luhur (On-Going)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="text-align: justify;">
+                    <p>Universitas Budi Luhur (UBL) adalah perguruan tinggi swasta terkemuka yang berlokasi di Jakarta Selatan, tepatnya di Jl. Ciledug Raya, Petukangan Utara. Kampus ini didirikan pada 1 April 1979 oleh Drs. Djaetun HS di bawah naungan Yayasan Pendidikan Budi Luhur Cakti. Awalnya bernama Akademi Ilmu Komputer (AIK), UBL merupakan salah satu pelopor pendidikan komputer swasta di Indonesia. Status universitas resmi disandang sejak 7 Juni 2002 hasil penggabungan empat sekolah tinggi (STMIK, STIE, STISIP, dan STT).</p>
+                    <p>Saya Berada Pada Fakultas FTI Dan Memilih Prodi Informatika. Sampai Saat Web Ini Dibuat (Bulan Mei 2026) Saya Berada Pada Semester 4 Dengan Konsentrasi Perminatan AI Citra Digital Yang Berfokus Pada Analisa Citra.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalSMAN32" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">SMAN 32 Jakarta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="text-align: justify;">
+                    <p>SMAN 32 menyandang status Sekolah Standar Nasional dengan akreditasi "A" (terakhir diperbarui November 2018) dan telah tersertifikasi ISO 9001:2008, yang menjamin mutu manajemen pendidikannya. Moto sekolah adalah "Berakhlak mulia dan Berprestasi", mencerminkan fokus pada keseimbangan karakter dan akademik. Saat ini, sekolah dipimpin oleh Kepala Sekolah Johari, S.Pd (berdasarkan data terbaru 2025) dengan sistem pembelajaran sehari penuh (5 hari).</p>
+                    <p>Saya Memilih Konsentrasi Belajar IPS Dan Konsentrasi Pilihan INFORMATIKA. 3 Tahun Mempelajari Dasar Bahasa Pemrograman (Python Dan C++), Topologi Jaringan, Praktek Perangkat Keras Pada Komputer Dan Sistem Operasi. 2x Mengikuti OSN Informatika. Dan Banyak Mengikuti Banyak Lomba Lomba TIK Dan Memperoleh Piagam.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // === 1. Animasi Header & Navigasi Saat Scroll ===
+        const header = document.getElementById('main-header');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 80) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // === 2. Efek Transisi Fade In & Out + Trigger Animasi EXP Bar ===
+        const observerOptions = {
+            threshold: 0.1, // Trigger saat 10% elemen terlihat di layar
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Jika seksi yang masuk adalah Hard Skills atau Soft Skills, jalankan animasi bar
+                    if(entry.target.id === 'hard-skills' || entry.target.id === 'soft-skills') {
+                        const bars = entry.target.querySelectorAll('.exp-bar-fill');
+                        bars.forEach(bar => {
+                            const width = bar.getAttribute('data-width');
+                            bar.style.width = width;
+                        });
+                    }
+                } else {
+                    // Fitur Fade-Out saat keluar dari layar
+                    entry.target.classList.remove('visible');
+                    
+                    // Reset EXP Bar supaya bisa animasi ulang saat di scroll lagi (Opsional, sangat interaktif)
+                    if(entry.target.id === 'hard-skills' || entry.target.id === 'soft-skills') {
+                        const bars = entry.target.querySelectorAll('.exp-bar-fill');
+                        bars.forEach(bar => { bar.style.width = '0'; });
+                    }
+                }
+            });
+        }, observerOptions);
+
+        const fadeSections = document.querySelectorAll('.fade-section');
+        fadeSections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        // === 3. Efek Background Ripple (Gelombang) saat Interaksi/Klik ===
+        document.addEventListener('click', function(e) {
+            // Jangan buat ripple jika mengklik tombol atau link agar tidak tumpang tindih aneh
+            if(e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('.timeline-circle')) return;
+
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            // Set posisi di lokasi kursor
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+
+            // Hapus elemen setelah animasi selesai (1 detik)
+            setTimeout(() => {
+                ripple.remove();
+            }, 1000);
+        });
+
+    </script>
+</body>
+</html>
